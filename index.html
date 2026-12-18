@@ -3,737 +3,852 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anagrama — Jogo dia 17/12/2026</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Anagrama — Jogo Diário</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-hover: #212630;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --locked: #22c55e;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #f8fafc 0%, #e2e8f0 100%);
+      background: radial-gradient(circle at top, #181c26 0%, var(--bg) 55%);
+      color: var(--text);
       min-height: 100vh;
-      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 48px;
       overflow-x: hidden;
     }
 
-    .floating-card {
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.08), 0 8px 20px -10px rgba(15, 23, 42, 0.04);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    /* Topo minimalista */
+    header {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      position: relative;
     }
 
-    .slot {
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.22s ease,
-                  background-color 0.2s ease,
-                  border-color 0.2s ease;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .date-badge {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .calendar-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
     }
 
-    .slot-filled {
-      background: #ffffff;
-      border-color: #cbd5e1;
-      box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.08);
+    .calendar-btn:hover {
+      background: var(--surface-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    /* Área principal */
+    main {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .status-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .hint-btn {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hint-btn:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .hint-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Slots da frase */
+    .board {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 18px;
+      padding: 20px 12px;
+      width: 100%;
+    }
+
+    .word-group {
+      display: flex;
+      gap: 7px;
+    }
+
+    .tile {
+      width: 44px;
+      height: 52px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
       cursor: grab;
+      user-select: none;
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
     }
 
-    .slot-filled:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 22px -6px rgba(15, 23, 42, 0.14);
-      border-color: #94a3b8;
+    .tile:hover:not(.locked) {
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-2px);
     }
 
-    .slot-filled:active {
-      cursor: grabbing;
-      transform: scale(0.96);
+    .tile.selected {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.16);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+      transform: translateY(-3px) scale(1.04);
     }
 
-    .slot-clue-letter {
-      background: #f8fafc;
-      border-color: #93c5fd;
-      color: #1e3a8a;
+    .tile.dragging {
+      opacity: 0.45;
+      transform: scale(0.95);
     }
 
-    .slot-empty:hover {
-      border-color: #94a3b8;
-      background: rgba(255, 255, 255, 0.65);
+    .tile.drag-over {
+      border-color: var(--accent);
+      border-style: dashed;
     }
 
-    .slot-selected {
-      transform: translateY(-5px) scale(1.06) !important;
-      border-color: #0f172a !important;
-      box-shadow: 0 14px 28px -6px rgba(15, 23, 42, 0.22) !important;
-      background: #f8fafc !important;
+    .tile.locked {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+      cursor: default;
     }
 
-    .slot-correct {
-      background: #ecfdf5 !important;
-      border-color: #6ee7b7 !important;
-      color: #065f46 !important;
-      cursor: default !important;
+    .tile.won {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--success);
+      color: #d1fae5;
+      animation: pop 0.45s ease forwards;
     }
 
-    .slot-drag-over {
-      border-color: #3b82f6 !important;
-      background: #eff6ff !important;
-      transform: scale(1.05);
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
     }
 
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.8) translateY(8px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
+    /* Ações abaixo do tabuleiro */
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
 
-    .pop-in {
-      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
 
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
+    .btn:hover {
+      background: var(--surface-hover);
+      transform: translateY(-1px);
     }
 
-    .float-slow {
-      animation: floatSlow 5s ease-in-out infinite;
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      background: #4f46e5;
+    }
+
+    /* Dicas */
+    .clues-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .clues-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .clues-header h2 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .clue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .clue-item {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .helper-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Modais (Calendário e Vitória) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #171a21;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .close-btn:hover {
+      color: var(--text);
+    }
+
+    .calendar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .day-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--text);
+      text-align: left;
+      width: 100%;
+    }
+
+    .day-card:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .day-card.active {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.14);
+    }
+
+    .day-info strong {
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .day-info span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .badge-done {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-play {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .victory-phrase {
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #6ee7b7;
+      padding: 12px;
+      background: rgba(16, 185, 129, 0.1);
+      border-radius: 12px;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .victory-stats {
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .victory-stats strong {
+      display: block;
+      font-size: 1.2rem;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 520px) {
+      .tile {
+        width: 34px;
+        height: 44px;
+        font-size: 1.1rem;
+      }
+      .board {
+        gap: 8px 12px;
+      }
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-center p-4 sm:p-6">
+<body>
 
-  <main class="w-full max-w-3xl flex flex-col items-center gap-7">
-    <!-- Cabeçalho minimalista -->
-    <header class="text-center space-y-1.5">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/80 border border-slate-200/80 text-xs font-semibold tracking-wider uppercase text-slate-600 shadow-sm">
-        <span class="w-2 h-2 rounded-full bg-slate-800"></span>
-        <span>JOGO DIA 17/12/2026</span>
+  <header>
+    <div class="brand">
+      <h1>Anagrama</h1>
+      <span class="date-badge" id="dateBadge">JOGO DIA 18/12/2026</span>
+    </div>
+    <button class="calendar-btn" id="openCalendarBtn" title="Ver jogos dos dias anteriores">
+      📅 Calendário
+    </button>
+  </header>
+
+  <main>
+    <div class="status-bar">
+      <span id="movesCounter">Trocas: 0</span>
+      <button class="hint-btn" id="revealPosBtn">Revelar posição (3)</button>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="actions">
+      <button class="btn" id="shuffleBtn">Embaralhar</button>
+      <button class="btn btn-primary" id="nextClueBtn">Próxima dica</button>
+    </div>
+
+    <section class="clues-card">
+      <div class="clues-header">
+        <h2>Dicas progressivas</h2>
+        <span id="clueProgress" style="font-size: 0.8rem; color: var(--text-muted);">1 / 7</span>
       </div>
-      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">Desembaralhe a frase</h1>
-      <p id="progress-text" class="text-sm text-slate-500">0 / 14 letras nos slots • 0 / 7 dicas usadas (opcional)</p>
-    </header>
-
-    <!-- Tabuleiro de slots agrupados por palavra -->
-    <section aria-label="Slots da frase" class="floating-card rounded-3xl p-5 sm:p-8 w-full flex flex-col items-center gap-4">
-      <div id="board" class="flex flex-wrap items-center justify-center gap-y-4 gap-x-5 sm:gap-x-7"></div>
-
-      <p class="text-[11px] sm:text-xs text-slate-400 text-center">
-        Letras de dica ficam protegidas contra apagamento. Digite (A–Z) nos demais slots, use Backspace para apagar ou arraste para trocar.
-      </p>
-
-      <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-        <button id="btn-check" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 active:scale-95 transition shadow-sm">
-          Verificar frase
-        </button>
-        <button id="btn-hint-pos" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 active:scale-95 transition disabled:opacity-45 disabled:cursor-not-allowed">
-          Revelar 1 posição (3 restantes)
-        </button>
-        <button id="btn-shuffle" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 active:scale-95 transition">
-          Embaralhar letras
-        </button>
-      </div>
-      <p id="feedback" class="text-xs sm:text-sm font-medium h-5 text-slate-500"></p>
+      <ul class="clue-list" id="clueList"></ul>
     </section>
 
-    <!-- Card único flutuante de dica -->
-    <section aria-label="Dica atual" class="floating-card float-slow rounded-3xl p-6 w-full max-w-xl">
-      <div class="flex items-center justify-between gap-3 mb-3">
-        <span id="clue-badge" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Dica 1 de 7
-        </span>
-        <button id="btn-next-clue" class="text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-          Trocar dica ↻
-        </button>
-      </div>
-
-      <p id="clue-text" class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed mb-2"></p>
-      <p id="clue-meta" class="text-xs text-slate-500 mb-4"></p>
-
-      <form id="clue-form" class="flex gap-2">
-        <input
-          id="clue-input"
-          type="text"
-          autocomplete="off"
-          placeholder="Digite a resposta da dica..."
-          class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400 transition"
-        />
-        <button
-          type="submit"
-          class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 active:scale-95 transition"
-        >
-          Liberar
-        </button>
-      </form>
-      <p id="clue-feedback" class="text-xs font-medium mt-2.5 h-4 text-slate-500"></p>
-    </section>
+    <p class="helper-text">
+      Arraste uma letra sobre outra ou clique em duas letras para trocar de lugar.
+    </p>
   </main>
 
-  <!-- Modal de vitória -->
-  <div id="win-modal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="floating-card rounded-3xl p-8 max-w-md w-full text-center space-y-4 pop-in">
-      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
-      <h2 class="text-2xl font-bold text-slate-900">Frase completa!</h2>
-      <p class="text-lg font-semibold tracking-wide text-slate-800">“O MAR GUARDA TUDO”</p>
-      <p id="win-summary" class="text-sm text-slate-600 leading-relaxed"></p>
-      <div class="flex flex-col sm:flex-row gap-2 pt-2">
-        <button id="btn-modal-share" class="flex-1 py-3 rounded-xl bg-white border border-slate-200 text-slate-800 text-sm font-medium hover:bg-slate-50 transition">
-          Compartilhar
-        </button>
-        <button id="btn-restart" class="flex-1 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
-          Jogar novamente
-        </button>
+  <!-- Modal do Calendário -->
+  <div class="modal-backdrop" id="calendarModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📅 Jogos Anteriores</h3>
+        <button class="close-btn" id="closeCalendarBtn">&times;</button>
+      </div>
+      <div class="calendar-list" id="calendarList"></div>
+    </div>
+  </div>
+
+  <!-- Modal de Vitória -->
+  <div class="modal-backdrop" id="victoryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🎉 Você completou!</h3>
+        <button class="close-btn" id="closeVictoryBtn">&times;</button>
+      </div>
+      <div class="victory-phrase" id="victoryPhrase"></div>
+      <div class="victory-stats">
+        <div><strong id="statMoves">0</strong>Trocas</div>
+        <div><strong id="statClues">1</strong>Dicas</div>
+        <div><strong id="statReveals">0</strong>Revelações</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="shareBtn">Copiar resultado</button>
+        <button class="btn" id="playPreviousBtn">📅 Jogar dias anteriores</button>
       </div>
     </div>
   </div>
 
   <script>
-    const TARGET_PHRASE = "O MAR GUARDA TUDO";
-    const WORDS = TARGET_PHRASE.split(" ");
-    const TARGET_LETTERS = TARGET_PHRASE.replace(/ /g, "").split("");
-    const MAX_POS_HINTS = 3;
-
-    // 7 dicas sobre oceanografia e navegação; você não precisa resolver todas para fechar a frase
-    const CLUES = [
+    // Adicione novos dias aqui (o mais recente sempre aparece primeiro no calendário)
+    const GAMES = [
       {
-        text: "Medição da profundidade dos oceanos e mapeamento do relevo submerso.",
-        answer: "BATIMETRIA",
-        gives: ["R", "A", "T"]
+        id: "2026-12-18",
+        label: "18/12/2026",
+        title: "Filosofia & Aparência",
+        phrase: "SER E NAO PARECER",
+        clues: [
+          "Uma máxima clássica sobre autenticidade e caráter.",
+          "Contrasta a essência real de alguém com a imagem projetada.",
+          "Muito associada à ética estoica e a pensadores como Sêneca.",
+          "A frase tem 4 palavras.",
+          "A primeira palavra é um verbo no infinitivo com 3 letras.",
+          "A segunda e a terceira palavras são monossílabos: uma conjunção e uma negação.",
+          "Começa com 'SER E...' e termina com um verbo de 7 letras."
+        ]
       },
       {
-        text: "Região oceânica profunda e escura além da plataforma continental, onde a luz solar não chega.",
-        answer: "ABISSO",
-        gives: ["O", "U", "A"]
-      },
-      {
-        text: "Embarcação ou estrutura submersa que afundou e permanece no fundo do mar.",
-        answer: "NAUFRAGIO",
-        gives: ["A", "G", "R", "U"]
-      },
-      {
-        text: "Instrumento histórico usado na navegação para medir a altura angular de astros sobre o horizonte.",
-        answer: "ASTROLABIO",
-        gives: ["A", "O", "R"]
-      },
-      {
-        text: "Deslocamento de grandes massas de água oceânica provocado por terremotos ou deslizamentos submarinos.",
-        answer: "TSUNAMI",
-        gives: ["M", "U", "A"]
-      },
-      {
-        text: "Técnica que usa pulsos sonoros subaquáticos para detectar objetos, cardumes ou o fundo do mar.",
-        answer: "SONAR",
-        gives: ["R", "A", "O"]
-      },
-      {
-        text: "Camada superior iluminada pelo sol onde ocorre a fotossíntese marinha.",
-        answer: "ZONA FOTICA",
-        gives: ["O", "T", "D"]
+        id: "2026-12-17",
+        label: "17/12/2026",
+        title: "Filosofia & Método",
+        phrase: "PENSAR E DUVIDAR",
+        clues: [
+          "Resume uma atitude fundamental para buscar a verdade.",
+          "Dois verbos conectados pela conjunção 'E'.",
+          "Lembra diretamente o método filosófico de Descartes.",
+          "A frase tem 3 palavras (14 letras no total).",
+          "A primeira palavra tem 6 letras e começa com P.",
+          "A segunda palavra tem apenas 1 letra.",
+          "A última palavra tem 7 letras e começa com D."
+        ]
       }
     ];
 
-    // Cada slot: { char, id, fromClue } | null
-    let slots = Array(TARGET_LETTERS.length).fill(null);
+    let currentGameIndex = 0;
+    let targetLetters = [];
+    let currentLetters = [];
     let lockedIndices = new Set();
-    let solvedClues = new Set();
-    let currentClueIndex = 0;
-    let selectedSlotIndex = null;
-    let dragSourceIndex = null;
-    let uidCounter = 1;
-    let posHintsUsed = 0;
+    let wordStructure = [];
+    let moves = 0;
+    let cluesShown = 1;
+    let revealsLeft = 3;
+    let revealsUsed = 0;
+    let selectedIndex = null;
+    let draggedIndex = null;
+    let isWon = false;
 
-    const boardEl = document.getElementById("board");
-    const progressTextEl = document.getElementById("progress-text");
-    const feedbackEl = document.getElementById("feedback");
-    const clueBadgeEl = document.getElementById("clue-badge");
-    const clueTextEl = document.getElementById("clue-text");
-    const clueMetaEl = document.getElementById("clue-meta");
-    const clueInputEl = document.getElementById("clue-input");
-    const clueFeedbackEl = document.getElementById("clue-feedback");
-    const winModalEl = document.getElementById("win-modal");
-    const winSummaryEl = document.getElementById("win-summary");
-    const btnHintPosEl = document.getElementById("btn-hint-pos");
+    const STORAGE_KEY = "anagrama_completed_v1";
 
-    function normalize(str) {
-      return str
-        .toUpperCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^A-Z]/g, "");
-    }
-
-    function isProtectedFromErase(idx) {
-      return lockedIndices.has(idx) || Boolean(slots[idx] && slots[idx].fromClue);
-    }
-
-    function updateHintButton() {
-      const remaining = Math.max(0, MAX_POS_HINTS - posHintsUsed);
-      btnHintPosEl.textContent = `Revelar 1 posição (${remaining} ${remaining === 1 ? "restante" : "restantes"})`;
-      btnHintPosEl.disabled = remaining === 0;
-    }
-
-    function getRemainingCounts() {
-      const counts = {};
-      TARGET_LETTERS.forEach(ch => counts[ch] = (counts[ch] || 0) + 1);
-      slots.forEach(item => {
-        if (item) counts[item.char] = (counts[item.char] || 0) - 1;
-      });
-      return counts;
-    }
-
-    function updateProgress() {
-      const filled = slots.filter(Boolean).length;
-      progressTextEl.textContent = `${filled} / ${TARGET_LETTERS.length} letras nos slots • ${solvedClues.size} / ${CLUES.length} dicas usadas (opcional)`;
-    }
-
-    function findNextUnlocked(startIdx, step = 1) {
-      const total = slots.length;
-      for (let i = 1; i <= total; i++) {
-        const next = (startIdx + i * step + total) % total;
-        if (!lockedIndices.has(next)) return next;
+    function getCompleted() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
       }
-      return null;
     }
 
-    function findNextEditableSlot(startIdx, inclusive = false) {
-      const start = inclusive ? startIdx : startIdx + 1;
-      for (let i = start; i < slots.length; i++) {
-        if (!isProtectedFromErase(i) && !slots[i]) return i;
-      }
-      for (let i = 0; i < slots.length; i++) {
-        if (!isProtectedFromErase(i) && !slots[i]) return i;
-      }
-      for (let i = start; i < slots.length; i++) {
-        if (!isProtectedFromErase(i)) return i;
-      }
-      for (let i = 0; i < slots.length; i++) {
-        if (!isProtectedFromErase(i)) return i;
-      }
-      return null;
+    function markCompleted(gameId) {
+      const completed = getCompleted();
+      completed[gameId] = { moves, cluesShown, revealsUsed };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
+    }
+
+    function loadGame(index) {
+      currentGameIndex = index;
+      const game = GAMES[index];
+
+      document.getElementById("dateBadge").textContent = `JOGO DIA ${game.label}`;
+      wordStructure = game.phrase.split(" ").map(w => w.length);
+      targetLetters = game.phrase.replace(/ /g, "").split("");
+      currentLetters = [...targetLetters];
+      lockedIndices.clear();
+      moves = 0;
+      cluesShown = 1;
+      revealsLeft = 3;
+      revealsUsed = 0;
+      selectedIndex = null;
+      isWon = false;
+
+      shuffleArray(currentLetters, true);
+      updateUI();
+      renderBoard();
+      renderClues();
+      closeModal("calendarModal");
+      closeModal("victoryModal");
+    }
+
+    function shuffleArray(arr, ensureDifferent = false) {
+      let tries = 0;
+      do {
+        for (let i = arr.length - 1; i > 0; i--) {
+          if (lockedIndices.has(i)) continue;
+          let j;
+          do {
+            j = Math.floor(Math.random() * (i + 1));
+          } while (lockedIndices.has(j));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        tries++;
+      } while (ensureDifferent && arr.join("") === targetLetters.join("") && tries < 10);
     }
 
     function renderBoard() {
-      boardEl.innerHTML = "";
-      let globalIdx = 0;
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+      let flatIndex = 0;
 
-      WORDS.forEach(word => {
-        const wordGroup = document.createElement("div");
-        wordGroup.className = "flex items-center gap-1.5 sm:gap-2";
+      wordStructure.forEach(len => {
+        const group = document.createElement("div");
+        group.className = "word-group";
 
-        for (let i = 0; i < word.length; i++) {
-          const idx = globalIdx;
-          const item = slots[idx];
-          const isLocked = lockedIndices.has(idx);
-          const isClueLetter = Boolean(item && item.fromClue);
+        for (let i = 0; i < len; i++) {
+          const idx = flatIndex++;
+          const tile = document.createElement("div");
+          tile.className = "tile";
+          tile.textContent = currentLetters[idx];
+          tile.dataset.index = idx;
 
-          const slotEl = document.createElement("div");
-          slotEl.dataset.index = idx;
-          slotEl.title = isClueLetter ? "Letra obtida por dica (protegida contra apagamento)" : "";
-          slotEl.className =
-            "slot w-10 h-12 sm:w-12 sm:h-14 rounded-2xl border-2 flex items-center justify-center text-lg sm:text-xl font-bold " +
-            (item
-              ? "slot-filled " + (isClueLetter ? "slot-clue-letter" : "text-slate-900")
-              : "slot-empty border-dashed border-slate-300 bg-slate-100/50 text-transparent");
+          const locked = lockedIndices.has(idx);
+          if (locked) tile.classList.add("locked");
+          if (isWon) tile.classList.add("won");
+          if (selectedIndex === idx) tile.classList.add("selected");
 
-          if (selectedSlotIndex === idx) slotEl.classList.add("slot-selected");
-          if (isLocked && item) slotEl.classList.add("slot-correct");
+          if (!locked && !isWon) {
+            tile.draggable = true;
 
-          if (item) {
-            slotEl.textContent = item.char;
-            if (!isLocked) {
-              slotEl.draggable = true;
-            }
-          }
-
-          slotEl.addEventListener("click", () => handleSlotClick(idx));
-
-          slotEl.addEventListener("dragstart", (e) => {
-            if (!slots[idx] || lockedIndices.has(idx)) {
+            tile.addEventListener("click", () => handleTileClick(idx));
+            tile.addEventListener("dragstart", () => {
+              draggedIndex = idx;
+              tile.classList.add("dragging");
+            });
+            tile.addEventListener("dragend", () => {
+              tile.classList.remove("dragging");
+              document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
+            });
+            tile.addEventListener("dragover", e => {
               e.preventDefault();
-              return;
-            }
-            dragSourceIndex = idx;
-            e.dataTransfer.effectAllowed = "move";
-            setTimeout(() => slotEl.classList.add("opacity-50"), 0);
-          });
+              if (draggedIndex !== null && draggedIndex !== idx) {
+                tile.classList.add("drag-over");
+              }
+            });
+            tile.addEventListener("dragleave", () => {
+              tile.classList.remove("drag-over");
+            });
+            tile.addEventListener("drop", e => {
+              e.preventDefault();
+              tile.classList.remove("drag-over");
+              if (draggedIndex !== null && draggedIndex !== idx) {
+                swapTiles(draggedIndex, idx);
+                draggedIndex = null;
+              }
+            });
+          }
 
-          slotEl.addEventListener("dragend", () => {
-            dragSourceIndex = null;
-            slotEl.classList.remove("opacity-50");
-            document.querySelectorAll(".slot-drag-over").forEach(el => el.classList.remove("slot-drag-over"));
-          });
-
-          slotEl.addEventListener("dragover", (e) => {
-            e.preventDefault();
-            if (dragSourceIndex === null || dragSourceIndex === idx || lockedIndices.has(idx)) return;
-            slotEl.classList.add("slot-drag-over");
-          });
-
-          slotEl.addEventListener("dragleave", () => {
-            slotEl.classList.remove("slot-drag-over");
-          });
-
-          slotEl.addEventListener("drop", (e) => {
-            e.preventDefault();
-            slotEl.classList.remove("slot-drag-over");
-            if (dragSourceIndex !== null && dragSourceIndex !== idx && !lockedIndices.has(idx)) {
-              swapSlots(dragSourceIndex, idx);
-            }
-          });
-
-          wordGroup.appendChild(slotEl);
-          globalIdx++;
+          group.appendChild(tile);
         }
 
-        boardEl.appendChild(wordGroup);
+        board.appendChild(group);
       });
-
-      updateProgress();
-      updateHintButton();
     }
 
-    function swapSlots(a, b) {
-      if (lockedIndices.has(a) || lockedIndices.has(b)) return;
-      const temp = slots[a];
-      slots[a] = slots[b];
-      slots[b] = temp;
-      selectedSlotIndex = null;
-      feedbackEl.textContent = "";
-      renderBoard();
-      checkAutoWin();
-    }
-
-    function handleSlotClick(idx) {
-      if (lockedIndices.has(idx)) return;
-      if (selectedSlotIndex === null) {
-        selectedSlotIndex = idx;
-      } else if (selectedSlotIndex === idx) {
-        selectedSlotIndex = null;
+    function handleTileClick(idx) {
+      if (lockedIndices.has(idx) || isWon) return;
+      if (selectedIndex === null) {
+        selectedIndex = idx;
+      } else if (selectedIndex === idx) {
+        selectedIndex = null;
       } else {
-        if (slots[selectedSlotIndex]) {
-          swapSlots(selectedSlotIndex, idx);
-          return;
-        }
-        selectedSlotIndex = idx;
+        swapTiles(selectedIndex, idx);
+        selectedIndex = null;
       }
       renderBoard();
     }
 
-    document.addEventListener("keydown", (e) => {
-      const activeTag = document.activeElement ? document.activeElement.tagName : "";
-      if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
-      if (!winModalEl.classList.contains("hidden")) return;
-
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        selectedSlotIndex = selectedSlotIndex === null
-          ? findNextUnlocked(-1, 1)
-          : findNextUnlocked(selectedSlotIndex, 1);
-        renderBoard();
-        return;
-      }
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        selectedSlotIndex = selectedSlotIndex === null
-          ? findNextUnlocked(0, -1)
-          : findNextUnlocked(selectedSlotIndex, -1);
-        renderBoard();
-        return;
-      }
-      if (e.key === "Escape") {
-        selectedSlotIndex = null;
-        renderBoard();
-        return;
-      }
-
-      if (e.key === "Backspace" || e.key === "Delete") {
-        if (selectedSlotIndex === null) return;
-        e.preventDefault();
-
-        if (isProtectedFromErase(selectedSlotIndex)) {
-          if (slots[selectedSlotIndex] && slots[selectedSlotIndex].fromClue) {
-            feedbackEl.textContent = "Letras descobertas por dica não podem ser apagadas.";
-            feedbackEl.className = "text-xs sm:text-sm font-medium h-5 text-sky-700";
-          }
-          return;
-        }
-
-        if (slots[selectedSlotIndex]) {
-          slots[selectedSlotIndex] = null;
-          feedbackEl.textContent = "";
-        } else if (e.key === "Backspace") {
-          for (let i = selectedSlotIndex - 1; i >= 0; i--) {
-            if (lockedIndices.has(i)) continue;
-            if (slots[i] && slots[i].fromClue) {
-              feedbackEl.textContent = "Letras descobertas por dica não podem ser apagadas.";
-              feedbackEl.className = "text-xs sm:text-sm font-medium h-5 text-sky-700";
-              break;
-            }
-            selectedSlotIndex = i;
-            if (slots[i]) {
-              slots[i] = null;
-              feedbackEl.textContent = "";
-            }
-            break;
-          }
-        }
-        renderBoard();
-        return;
-      }
-
-      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const ch = normalize(e.key);
-        if (!ch) return;
-
-        let targetIdx = selectedSlotIndex;
-        if (targetIdx === null || isProtectedFromErase(targetIdx)) {
-          targetIdx = findNextEditableSlot(targetIdx === null ? 0 : targetIdx, true);
-          if (targetIdx === null) {
-            feedbackEl.textContent = "Os demais slots já estão ocupados por letras de dica.";
-            feedbackEl.className = "text-xs sm:text-sm font-medium h-5 text-sky-700";
-            return;
-          }
-        }
-
-        slots[targetIdx] = { char: ch, id: uidCounter++, fromClue: false };
-        feedbackEl.textContent = "";
-
-        const nextSlot = findNextEditableSlot(targetIdx, false);
-        selectedSlotIndex = nextSlot;
-        renderBoard();
-        checkAutoWin();
-      }
-    });
-
-    function placeLetters(letters) {
-      const remaining = getRemainingCounts();
-      let protectedCount = 0;
-
-      for (const rawCh of letters) {
-        const ch = normalize(rawCh);
-        if (!ch) continue;
-
-        const manualIdx = slots.findIndex(item => item && item.char === ch && !item.fromClue);
-        if (manualIdx !== -1) {
-          slots[manualIdx].fromClue = true;
-          protectedCount++;
-          continue;
-        }
-
-        if (!remaining[ch] || remaining[ch] <= 0) continue;
-
-        const emptyIndices = slots
-          .map((val, i) => (val === null ? i : -1))
-          .filter(i => i !== -1);
-
-        if (emptyIndices.length === 0) break;
-
-        const randPos = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
-        slots[randPos] = { char: ch, id: uidCounter++, fromClue: true };
-        remaining[ch]--;
-        protectedCount++;
-      }
-
+    function swapTiles(a, b) {
+      if (lockedIndices.has(a) || lockedIndices.has(b) || isWon) return;
+      [currentLetters[a], currentLetters[b]] = [currentLetters[b], currentLetters[a]];
+      moves++;
+      updateUI();
+      checkWin();
       renderBoard();
-      checkAutoWin();
-      return protectedCount;
     }
 
-    function renderClue() {
-      const clue = CLUES[currentClueIndex];
-      const isSolved = solvedClues.has(currentClueIndex);
-      const cleanLen = normalize(clue.answer).length;
-
-      clueBadgeEl.textContent = `Dica ${currentClueIndex + 1} de ${CLUES.length}${isSolved ? " • Usada" : ""}`;
-      clueTextEl.textContent = clue.text;
-      clueMetaEl.textContent = `${cleanLen} letras • Opcional para fechar a frase`;
-      clueInputEl.value = isSolved ? clue.answer : "";
-      clueInputEl.disabled = isSolved;
-      clueFeedbackEl.textContent = isSolved ? "Letras já liberadas nos slots." : "";
-      clueFeedbackEl.className = "text-xs font-medium mt-2.5 h-4 " + (isSolved ? "text-emerald-600" : "text-slate-500");
-    }
-
-    function nextUnsolvedOrNext() {
-      if (solvedClues.size === CLUES.length) {
-        currentClueIndex = (currentClueIndex + 1) % CLUES.length;
-        renderClue();
-        return;
+    function renderClues() {
+      const game = GAMES[currentGameIndex];
+      const list = document.getElementById("clueList");
+      list.innerHTML = "";
+      for (let i = 0; i < cluesShown; i++) {
+        const li = document.createElement("li");
+        li.className = "clue-item";
+        li.innerHTML = `<strong>Dica ${i + 1}:</strong> ${game.clues[i]}`;
+        list.appendChild(li);
       }
-      for (let step = 1; step <= CLUES.length; step++) {
-        const candidate = (currentClueIndex + step) % CLUES.length;
-        if (!solvedClues.has(candidate)) {
-          currentClueIndex = candidate;
-          renderClue();
-          return;
+      document.getElementById("clueProgress").textContent = `${cluesShown} / ${game.clues.length}`;
+      const nextBtn = document.getElementById("nextClueBtn");
+      nextBtn.disabled = cluesShown >= game.clues.length || isWon;
+      nextBtn.textContent = cluesShown >= game.clues.length ? "Todas as dicas abertas" : "Próxima dica";
+    }
+
+    function updateUI() {
+      document.getElementById("movesCounter").textContent = `Trocas: ${moves}`;
+      const revealBtn = document.getElementById("revealPosBtn");
+      revealBtn.textContent = `Revelar posição (${revealsLeft})`;
+      revealBtn.disabled = revealsLeft <= 0 || isWon;
+    }
+
+    function revealPosition() {
+      if (revealsLeft <= 0 || isWon) return;
+      const wrongIndices = [];
+      for (let i = 0; i < targetLetters.length; i++) {
+        if (!lockedIndices.has(i) && currentLetters[i] !== targetLetters[i]) {
+          wrongIndices.push(i);
         }
       }
-    }
+      if (wrongIndices.length === 0) return;
 
-    function checkAutoWin() {
-      const allFilled = slots.every(Boolean);
-      if (!allFilled) return;
-      const attempt = slots.map(s => s.char).join("");
-      if (attempt === TARGET_LETTERS.join("")) {
-        for (let i = 0; i < slots.length; i++) lockedIndices.add(i);
-        selectedSlotIndex = null;
-        renderBoard();
-        winSummaryEl.textContent =
-          `Jogo dia 17/12/2026 concluído usando ${solvedClues.size} de ${CLUES.length} dicas e ${posHintsUsed} de ${MAX_POS_HINTS} revelações de posição.`;
-        winModalEl.classList.remove("hidden");
-        winModalEl.classList.add("flex");
-      }
-    }
+      const targetIdx = wrongIndices[Math.floor(Math.random() * wrongIndices.length)];
+      const neededLetter = targetLetters[targetIdx];
+      const donorIdx = currentLetters.findIndex(
+        (ch, i) => !lockedIndices.has(i) && i !== targetIdx && ch === neededLetter
+      );
 
-    async function shareWinResult() {
-      const shareText = `JOGO DIA 17/12/2026 — Completei o Anagrama (${solvedClues.size}/${CLUES.length} dicas • ${posHintsUsed}/${MAX_POS_HINTS} posições reveladas).`;
-      const shareUrl = window.location.href.startsWith("http") ? window.location.href : undefined;
-
-      try {
-        if (navigator.share) {
-          await navigator.share({
-            title: "Anagrama — Jogo dia 17/12/2026",
-            text: shareText,
-            ...(shareUrl ? { url: shareUrl } : {})
-          });
-          return;
-        }
-      } catch (err) {
-        if (err && err.name === "AbortError") return;
-      }
-
-      const payload = shareUrl ? `${shareText}\n${shareUrl}` : shareText;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(payload);
-          winSummaryEl.textContent = "Resultado copiado para a área de transferência!";
-          return;
-        } catch (_) {}
-      }
-    }
-
-    document.getElementById("btn-next-clue").addEventListener("click", () => {
-      currentClueIndex = (currentClueIndex + 1) % CLUES.length;
-      renderClue();
-    });
-
-    document.getElementById("clue-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (solvedClues.has(currentClueIndex)) return;
-
-      const clue = CLUES[currentClueIndex];
-      const guess = normalize(clueInputEl.value);
-      if (!guess) return;
-
-      if (guess === normalize(clue.answer)) {
-        solvedClues.add(currentClueIndex);
-        const count = placeLetters(clue.gives);
-        clueFeedbackEl.textContent = `Correto! ${count} letra${count === 1 ? "" : "s"} liberada${count === 1 ? "" : "s"} e protegida${count === 1 ? "" : "s"}.`;
-        clueFeedbackEl.className = "text-xs font-medium mt-2.5 h-4 text-emerald-600";
-        clueInputEl.blur();
-        setTimeout(nextUnsolvedOrNext, 650);
-      } else {
-        clueFeedbackEl.textContent = "Ainda não é essa. Tente novamente ou troque de dica.";
-        clueFeedbackEl.className = "text-xs font-medium mt-2.5 h-4 text-rose-600";
-      }
-    });
-
-    document.getElementById("btn-check").addEventListener("click", () => {
-      const filledCount = slots.filter(Boolean).length;
-      if (filledCount < TARGET_LETTERS.length) {
-        feedbackEl.textContent = `Faltam ${TARGET_LETTERS.length - filledCount} letras nos slots (digite direto ou use uma dica opcional).`;
-        feedbackEl.className = "text-xs sm:text-sm font-medium h-5 text-amber-600";
-        return;
-      }
-      const attempt = slots.map(s => s.char).join("");
-      if (attempt === TARGET_LETTERS.join("")) {
-        checkAutoWin();
-      } else {
-        const right = slots.filter((s, i) => s && s.char === TARGET_LETTERS[i]).length;
-        feedbackEl.textContent = `${right} de ${TARGET_LETTERS.length} letras estão na posição exata.`;
-        feedbackEl.className = "text-xs sm:text-sm font-medium h-5 text-slate-600";
-      }
-    });
-
-    btnHintPosEl.addEventListener("click", () => {
-      if (posHintsUsed >= MAX_POS_HINTS) {
-        feedbackEl.textContent = `Limite de ${MAX_POS_HINTS} revelações de posição atingido.`;
-        feedbackEl.className = "text-xs sm:text-sm font-medium h-5 text-amber-600";
-        updateHintButton();
-        return;
-      }
-
-      const candidates = [];
-      for (let i = 0; i < TARGET_LETTERS.length; i++) {
-        if (!lockedIndices.has(i) && (!slots[i] || slots[i].char !== TARGET_LETTERS[i])) {
-          candidates.push(i);
-        }
-      }
-      if (candidates.length === 0) return;
-
-      const targetIdx = candidates[Math.floor(Math.random() * candidates.length)];
-      const neededChar = TARGET_LETTERS[targetIdx];
-
-      const foundIdx = slots.findIndex((s, i) => i !== targetIdx && !lockedIndices.has(i) && s && s.char === neededChar);
-      if (foundIdx !== -1) {
-        const temp = slots[targetIdx];
-        slots[targetIdx] = slots[foundIdx];
-        slots[foundIdx] = temp;
-      } else {
-        slots[targetIdx] = { char: neededChar, id: uidCounter++, fromClue: true };
+      if (donorIdx !== -1) {
+        [currentLetters[targetIdx], currentLetters[donorIdx]] = [currentLetters[donorIdx], currentLetters[targetIdx]];
       }
       lockedIndices.add(targetIdx);
-      posHintsUsed++;
-      updateHintButton();
-
-      const left = MAX_POS_HINTS - posHintsUsed;
-      feedbackEl.textContent = `Posição revelada: "${neededChar}" travada (${left} ${left === 1 ? "restante" : "restantes"}).`;
-      feedbackEl.className = "text-xs sm:text-sm font-medium h-5 text-emerald-600";
+      revealsLeft--;
+      revealsUsed++;
+      selectedIndex = null;
+      updateUI();
+      checkWin();
       renderBoard();
-      checkAutoWin();
-    });
+    }
 
-    document.getElementById("btn-shuffle").addEventListener("click", () => {
-      const freeIndices = [];
-      const freeItems = [];
-      for (let i = 0; i < slots.length; i++) {
-        if (!lockedIndices.has(i)) {
-          freeIndices.push(i);
-          freeItems.push(slots[i]);
-        }
+    function checkWin() {
+      if (currentLetters.join("") === targetLetters.join("")) {
+        isWon = true;
+        const game = GAMES[currentGameIndex];
+        markCompleted(game.id);
+        updateUI();
+        renderClues();
+
+        document.getElementById("victoryPhrase").textContent = game.phrase;
+        document.getElementById("statMoves").textContent = moves;
+        document.getElementById("statClues").textContent = cluesShown;
+        document.getElementById("statReveals").textContent = revealsUsed;
+
+        setTimeout(() => openModal("victoryModal"), 450);
       }
-      for (let i = freeItems.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [freeItems[i], freeItems[j]] = [freeItems[j], freeItems[i]];
-      }
-      freeIndices.forEach((slotIdx, i) => {
-        slots[slotIdx] = freeItems[i];
+    }
+
+    function renderCalendar() {
+      const list = document.getElementById("calendarList");
+      const completed = getCompleted();
+      list.innerHTML = "";
+
+      GAMES.forEach((game, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "day-card" + (idx === currentGameIndex ? " active" : "");
+        const done = Boolean(completed[game.id]);
+
+        btn.innerHTML = `
+          <div class="day-info">
+            <strong>Dia ${game.label}</strong>
+            <span>${game.title}</span>
+          </div>
+          <span class="${done ? "badge-done" : "badge-play"}">
+            ${done ? "✓ Completo" : "Jogar"}
+          </span>
+        `;
+        btn.addEventListener("click", () => loadGame(idx));
+        list.appendChild(btn);
       });
-      selectedSlotIndex = null;
+    }
+
+    function openModal(id) {
+      if (id === "calendarModal") renderCalendar();
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // Eventos
+    document.getElementById("openCalendarBtn").addEventListener("click", () => openModal("calendarModal"));
+    document.getElementById("closeCalendarBtn").addEventListener("click", () => closeModal("calendarModal"));
+    document.getElementById("closeVictoryBtn").addEventListener("click", () => closeModal("victoryModal"));
+
+    document.getElementById("playPreviousBtn").addEventListener("click", () => {
+      closeModal("victoryModal");
+      openModal("calendarModal");
+    });
+
+    document.getElementById("nextClueBtn").addEventListener("click", () => {
+      if (cluesShown < GAMES[currentGameIndex].clues.length) {
+        cluesShown++;
+        renderClues();
+      }
+    });
+
+    document.getElementById("revealPosBtn").addEventListener("click", revealPosition);
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      if (isWon) return;
+      shuffleArray(currentLetters, false);
+      selectedIndex = null;
       renderBoard();
     });
 
-    document.getElementById("btn-modal-share").addEventListener("click", shareWinResult);
-
-    document.getElementById("btn-restart").addEventListener("click", () => {
-      slots = Array(TARGET_LETTERS.length).fill(null);
-      lockedIndices.clear();
-      solvedClues.clear();
-      currentClueIndex = 0;
-      selectedSlotIndex = null;
-      posHintsUsed = 0;
-      feedbackEl.textContent = "";
-      winModalEl.classList.add("hidden");
-      winModalEl.classList.remove("flex");
-      updateHintButton();
-      renderBoard();
-      renderClue();
+    document.getElementById("shareBtn").addEventListener("click", () => {
+      const game = GAMES[currentGameIndex];
+      const text = `Anagrama ${game.label} 🧩\n✅ Resolvi em ${moves} trocas | ${cluesShown}/7 dicas | ${revealsUsed} revelações\nhttps://zerarr.github.io/anagrama/`;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("shareBtn");
+        const old = btn.textContent;
+        btn.textContent = "Copiado!";
+        setTimeout(() => (btn.textContent = old), 1800);
+      });
     });
 
-    renderBoard();
-    renderClue();
+    // Inicia no jogo mais recente (18/12/2026)
+    loadGame(0);
   </script>
 </body>
 </html>
